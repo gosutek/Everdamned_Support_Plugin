@@ -6,6 +6,7 @@ namespace logger = SKSE::log;
 
 RE::BSString current_widget_root = "_root.WidgetContainer.7.widget";
 RE::BSString root_setpercent = "_root.WidgetContainer.7.widget.setPercent";
+RE::BSString root_settextvalue = "_root.WidgetContainer.7.widget.setTextValue";
 RE::BSString root_fadeto = "_root.WidgetContainer.7.widget.fadeTo";
 RE::BSString root_setalpha = "_root.WidgetContainer.7.widget.setAlpha";
 
@@ -40,6 +41,11 @@ void CommunicateCurrentWidgetRoot(RE::StaticFunctionTag*, RE::BSString widget_ro
     temp += ".setPercent";
     logger::debug("Widget .setPercent root: {}", temp);
     root_setpercent = temp.c_str();
+
+    temp = widget_root.c_str();
+    temp += ".setTextValue";
+    logger::debug("Widget .setTextValue root: {}", temp);
+    root_settextvalue = temp.c_str();
 
     temp = widget_root.c_str();
     temp += ".fadeTo";
@@ -101,13 +107,19 @@ void SetBloodMeterPercent(bool bForce) {
     args[0].SetNumber(currentRatio);  //percent to display
     args[1].SetNumber(0.0f);  //bool if fade or instant
     
-    view->Invoke(root_setpercent.c_str(), nullptr, args, 1);
+    view->Invoke(root_setpercent.c_str(), nullptr, args, 2);
 
     RE::GFxValue args2[2];
     args2[0].SetNumber(100.f);  // full alpha
     args2[1].SetNumber(0.1f);  // duration over which to fade
 
     view->Invoke(root_fadeto.c_str(), nullptr, args2, 2);
+
+    RE::GFxValue args3[2];
+    args3[0].SetNumber(currentBloodPool);
+    args3[1].SetNumber(totalBloodPool);
+
+    view->Invoke(root_settextvalue.c_str(), nullptr, args3, 2);
 
 }
 
